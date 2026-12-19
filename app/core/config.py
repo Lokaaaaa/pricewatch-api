@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     TELEGRAM_BOT_TOKEN: str = ""
-    TELEGRAM_CHAT_ID: int = 0
+    TELEGRAM_CHAT_ID: int | None = None
     TELEGRAM_PROXY_URL: str = ""
 
     PARSER_TIMEOUT_SECONDS: int = 15

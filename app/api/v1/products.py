@@ -7,6 +7,10 @@ from app.db.models import PriceHistory, TrackedProduct
 from app.schemas.product import PriceHistoryRead, ProductCreate, ProductRead
 from app.services.monitoring import PriceMonitoringService
 
+from app.api.deps import get_current_api_key
+from app.db.models import ApiKey
+
+
 router = APIRouter(prefix="/products", tags=["Products"])
 
 
@@ -47,13 +51,20 @@ async def list_products(
 
 
 @router.post("/{product_id}/check", response_model=ProductRead)
-async def trigger_product_check(product_id: int, db: AsyncSession = Depends(get_db)) -> TrackedProduct:
-    """Принудительно запускает парсинг и проверку цены товара прямо сейчас."""
+async def trigger_product_check(
+    product_id: int,
+    db: AsyncSession = Depends(get_db),
+    api_key: ApiKey = Depends(get_current_api_key),
+) -> TrackedProduct:
+    """Принудительно запускает парсинг и списывает 1 кредит с B2B-ключа."""
     service = PriceMonitoringService(session=db)
     product = await service.check_product(product_id)
     if not product:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Товар не найден или неактивен")
+    api_key.credits_remaining -= 1
+    await db.commit()
     return product
+
 
 
 @router.get("/{product_id}/history", response_model=list[PriceHistoryRead])
