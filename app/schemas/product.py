@@ -40,3 +40,7 @@ class PriceHistoryRead(BaseModel):
     price: Decimal
     in_stock: bool
     parsed_at: datetime
+
+
+class ProductWithHistoryRead(ProductRead):
+    history: list[PriceHistoryRead] = []

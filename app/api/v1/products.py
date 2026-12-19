@@ -7,6 +7,10 @@ from app.db.models import PriceHistory, TrackedProduct
 from app.schemas.product import PriceHistoryRead, ProductCreate, ProductRead
 from app.services.monitoring import PriceMonitoringService
 
+from sqlalchemy.orm import selectinload
+from app.schemas.product import PriceHistoryRead, ProductCreate, ProductRead, ProductWithHistoryRead
+
+
 from app.api.deps import get_current_api_key
 from app.db.models import ApiKey
 
@@ -64,6 +68,20 @@ async def trigger_product_check(
     api_key.credits_remaining -= 1
     await db.commit()
     return product
+
+
+@router.get("/with-history", response_model=list[ProductWithHistoryRead])
+async def list_products_with_history(db: AsyncSession = Depends(get_db)) -> list[TrackedProduct]:
+    """Отдаёт все активные товары вместе с историей цен ровно за 2 SQL-запроса (без N+1)."""
+    stmt = (
+        select(TrackedProduct)
+        .where(TrackedProduct.is_active.is_(True))
+        .options(selectinload(TrackedProduct.history))
+        .order_by(TrackedProduct.id.desc())
+    )
+    result = await db.execute(stmt)
+    return list(result.scalars().all())
+
 
 
 
