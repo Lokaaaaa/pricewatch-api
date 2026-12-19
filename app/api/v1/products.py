@@ -8,7 +8,7 @@ from app.schemas.product import PriceHistoryRead, ProductCreate, ProductRead
 from app.services.monitoring import PriceMonitoringService
 
 from sqlalchemy.orm import selectinload
-from app.schemas.product import PriceHistoryRead, ProductCreate, ProductRead, ProductWithHistoryRead
+from app.schemas.product import ProductWithHistoryRead
 
 
 from app.api.deps import get_current_api_key
